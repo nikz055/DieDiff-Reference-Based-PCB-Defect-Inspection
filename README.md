@@ -20,14 +20,15 @@ classical image processing is used, so every step can be inspected and explained
 |---|---|---|
 | 0. Foundations | CMake, `cv::Mat` memory layout, GDB, AddressSanitizer | Done |
 | 1. Comparison | Pixel arithmetic, absolute difference, polarity | Done |
-| 2. Detection | Thresholding, morphology, connected components | Planned |
+| 2. Detection | Median filter, thresholding, morphology, connected components | Done |
 | 3. Evaluation | IoU, precision, recall, F1 | Planned |
 | 4. Registration | Fourier transform, phase correlation, ECC | Planned |
 | 5. Performance | Profiling, optimisation | Planned |
 | 6. Final report | Results and failure analysis | Planned |
 
-The project can compare two images and separate missing copper from extra copper.
-It does not yet report defects as bounding boxes.
+The detector reports possible defects as bounding boxes, labelled as missing or
+extra copper. It does not correct misalignment yet, so shifted images cause false
+alarms. Precision and recall have not been measured yet.
 
 ## Build and run
 
@@ -43,8 +44,10 @@ ctest --test-dir build --output-on-failure
 |---|---|
 | `image_info <image>` | Print image size, type, memory layout and pixel statistics |
 | `compare_images <reference> <test> <output directory>` | Count changed pixels, save `difference.png` and `polarity.png` |
+| `detect_defects <reference> <test> <output directory>` | List possible defects and save `result.png` |
 
-In `polarity.png`, missing copper is red and extra copper is cyan.
+In `polarity.png`, missing copper is red and extra copper is cyan. In
+`result.png`, missing copper is boxed in red and extra copper in blue.
 
 Add `-DCMAKE_BUILD_TYPE=Debug -DDIEDIFF_SANITIZE=ON` to the first command to
 build with AddressSanitizer and UBSan.
