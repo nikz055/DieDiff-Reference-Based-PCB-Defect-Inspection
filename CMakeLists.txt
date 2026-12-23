@@ -11,6 +11,12 @@ endif()
 
 add_compile_options(-Wall -Wextra)
 
+option(DIEDIFF_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+if(DIEDIFF_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs highgui)
 
 add_executable(image_info src/image_info.cpp)
