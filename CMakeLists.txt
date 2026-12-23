@@ -45,6 +45,9 @@ target_link_libraries(compare_images PRIVATE compare)
 add_executable(detect_defects src/detect_defects.cpp)
 target_link_libraries(detect_defects PRIVATE detect)
 
+add_executable(make_demo_board src/make_demo_board.cpp)
+target_link_libraries(make_demo_board PRIVATE ${OpenCV_LIBS})
+
 add_executable(evaluate_dataset src/evaluate_dataset.cpp)
 target_link_libraries(evaluate_dataset PRIVATE detect evaluate Threads::Threads)
 
