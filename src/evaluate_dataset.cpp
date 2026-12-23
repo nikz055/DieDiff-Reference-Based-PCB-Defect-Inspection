@@ -28,7 +28,21 @@ cv::Mat loadImage(const fs::path& path) {
     return image;
 }
 
-void evaluate(const fs::path& root, const std::string& splitName, const std::string& csvPath) {
+Alignment parseAlignment(const std::string& name) {
+    if (name == "none") {
+        return Alignment::None;
+    }
+    if (name == "whole") {
+        return Alignment::WholeImage;
+    }
+    if (name == "tiles") {
+        return Alignment::Tiles;
+    }
+    throw std::runtime_error("Unknown alignment: " + name);
+}
+
+void evaluate(const fs::path& root, const std::string& splitName, const DetectorSettings& settings,
+              const std::string& csvPath) {
     std::ifstream split(root / splitName);
     if (!split) {
         throw std::runtime_error("Could not read split file: " + (root / splitName).string());
@@ -58,7 +72,7 @@ void evaluate(const fs::path& root, const std::string& splitName, const std::str
         const std::vector<Label> labels = loadLabels((root / labelName).string());
 
         std::vector<cv::Rect> boxes;
-        for (const Defect& defect : detectDefects(reference, test, DetectorSettings{})) {
+        for (const Defect& defect : detectDefects(reference, test, settings)) {
             boxes.push_back(defect.region.box);
         }
 
@@ -107,12 +121,13 @@ void evaluate(const fs::path& root, const std::string& splitName, const std::str
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3 && argc != 4) {
-        std::cerr << "Usage: evaluate_dataset <PCBData directory> <split file> [per-board csv]\n";
+    if (argc != 4 && argc != 5) {
+        std::cerr << "Usage: evaluate_dataset <PCBData directory> <split file> <none|whole|tiles> "
+                     "[per-board csv]\n";
         return 1;
     }
     try {
-        evaluate(argv[1], argv[2], argc == 4 ? argv[3] : "");
+        evaluate(argv[1], argv[2], tunedSettings(parseAlignment(argv[3])), argc == 5 ? argv[4] : "");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
