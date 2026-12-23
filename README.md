@@ -25,8 +25,6 @@ inspection in semiconductor manufacturing.
 
 ![Pipeline: align the image, align tiles, subtract, threshold, opening, group pixels, box defects](docs/pipeline.png)
 
-Diagram source: [docs/pipeline.tex](docs/pipeline.tex)
-
 | Step | Why it is there |
 |---|---|
 | Whole-image alignment | Finds one shift for the board from the phase of the Fourier spectra |
