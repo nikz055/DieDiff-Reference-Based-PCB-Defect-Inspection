@@ -22,13 +22,13 @@ classical image processing is used, so every step can be inspected and explained
 | 1. Comparison | Pixel arithmetic, absolute difference, polarity | Done |
 | 2. Detection | Median filter, thresholding, morphology, connected components | Done |
 | 3. Evaluation | IoU, precision, recall, F1 | Done |
-| 4. Registration | Fourier transform, phase correlation, ECC | Planned |
+| 4. Registration | Phase correlation, tile-wise block matching, stress tests | Done |
 | 5. Performance | Profiling, optimisation | Planned |
 | 6. Final report | Results and failure analysis | Planned |
 
 The detector reports possible defects as bounding boxes, labelled as missing or
-extra copper. It does not correct misalignment yet, so shifted images cause false
-alarms.
+extra copper. The reference is aligned to the test image before the comparison,
+first as a whole and then in tiles of 80 x 80 pixels.
 
 ## Results
 
@@ -36,21 +36,31 @@ Measured on the 500 DeepPCB test boards. A detection is correct when its IoU wit
 labelled defect is above 0.33. The defect type is not predicted. Settings were chosen
 on the 1,000 training boards only.
 
-| Precision | Recall | F1 |
+| Alignment | Precision | Recall | F1 |
+|---|---|---|---|
+| None (baseline) | 0.905 | 0.826 | 0.864 |
+| Whole image | 0.907 | 0.818 | 0.860 |
+| **Tiles** | **0.871** | **0.972** | **0.918** |
+
+Each row uses the settings that gave the best F1 on the training boards for that
+alignment. The gain of tiles over the baseline is 0.055 (95% interval 0.037 to 0.073).
+
+| Defect type | Recall, no alignment | Recall, tiles |
 |---|---|---|
-| 0.905 | 0.826 | 0.864 |
+| Spurious copper | 0.968 | 0.994 |
+| Short | 0.893 | 0.977 |
+| Spur | 0.874 | 0.971 |
+| Pin-hole | 0.783 | 0.970 |
+| Open | 0.809 | 0.968 |
+| Mousebite | 0.672 | 0.957 |
 
-| Defect type | Recall |
-|---|---|
-| Spurious copper | 0.968 |
-| Short | 0.893 |
-| Spur | 0.874 |
-| Open | 0.809 |
-| Pin-hole | 0.783 |
-| Mousebite | 0.672 |
+### Limitations
 
-On the training boards, 62% of false alarms come from the 9% of boards that are
-shifted by two or more pixels.
+- Missed defects fell from 547 to 88, but false alarms rose from 271 to 454. Most of
+  them (376) are on four board designs that do not appear in the training set: F1 is
+  0.913 on those designs and 0.931 on the others.
+- Rotation is only tolerated up to about 0.5 degrees. On 200 training boards F1 fell
+  from 0.977 to 0.932 at 0.5 degrees and to 0.593 at 1 degree.
 
 ## Build and run
 
@@ -67,7 +77,7 @@ ctest --test-dir build --output-on-failure
 | `image_info <image>` | Print image size, type, memory layout and pixel statistics |
 | `compare_images <reference> <test> <output directory>` | Count changed pixels, save `difference.png` and `polarity.png` |
 | `detect_defects <reference> <test> <output directory>` | List possible defects and save `result.png` |
-| `evaluate_dataset <PCBData directory> <split file> [per-board csv]` | Score the detector, for example with `test.txt` |
+| `evaluate_dataset <PCBData directory> <split file> <none, whole or tiles> [per-board csv]` | Score the detector, for example with `test.txt tiles` |
 
 In `polarity.png`, missing copper is red and extra copper is cyan. In
 `result.png`, missing copper is boxed in red and extra copper in blue.
