@@ -1,0 +1,50 @@
+# DieDiff: Reference-Based PCB Defect Inspection
+
+## Problem
+
+Printed circuit boards can leave production with broken tracks, unwanted
+connections, or missing and extra copper. Manual inspection is slow and
+inconsistent. Given an image of a defect-free board, DieDiff aims to find and
+locate the defects in an image of a board under test.
+
+## Approach
+
+The test image is aligned with the reference, the two are compared, and the
+differences that remain after noise removal are reported as bounding boxes. This
+is the principle behind die-to-die comparison in semiconductor inspection. Only
+classical image processing is used, so every step can be inspected and explained.
+
+## Status
+
+| Phase | Concepts | State |
+|---|---|---|
+| 0. Foundations | CMake, `cv::Mat` memory layout, GDB, AddressSanitizer | Done |
+| 1. Comparison | Pixel arithmetic, absolute difference, polarity | Planned |
+| 2. Detection | Thresholding, morphology, connected components | Planned |
+| 3. Evaluation | IoU, precision, recall, F1 | Planned |
+| 4. Registration | Fourier transform, phase correlation, ECC | Planned |
+| 5. Performance | Profiling, optimisation | Planned |
+| 6. Final report | Results and failure analysis | Planned |
+
+The defect detector is not implemented yet. The current tool, `image_info`,
+loads an image and reports its size, type, memory layout and pixel statistics.
+
+## Build and run
+
+Requires a C++17 compiler, CMake 3.16+ and OpenCV 4 (`libopencv-dev` on Ubuntu).
+
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/image_info path/to/image.jpg
+```
+
+Add `-DCMAKE_BUILD_TYPE=Debug -DDIEDIFF_SANITIZE=ON` to the first command to
+build with AddressSanitizer and UBSan.
+
+## Dataset
+
+[DeepPCB](https://github.com/tangsanli5201/DeepPCB): 1,500 pairs of reference and
+test images with six labelled defect types. Its README limits use to research, so
+the data is not included here.
