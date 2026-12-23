@@ -138,7 +138,8 @@ std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
     if (settings.alignment == Alignment::WholeImage) {
         aligned = alignWholeImage(reference, test);
     } else if (settings.alignment == Alignment::Tiles) {
-        aligned = alignTiles(reference, test, settings.tileSize, settings.searchRange);
+        aligned = alignTiles(reference, test, findShift(reference, test), settings.tileSize,
+                             settings.searchRange);
     }
 
     std::vector<Defect> defects;

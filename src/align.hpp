@@ -13,6 +13,7 @@ cv::Point findShift(const cv::Mat& reference, const cv::Mat& test);
 
 cv::Mat alignWholeImage(const cv::Mat& reference, const cv::Mat& test);
 
-// Starts from the whole-image shift, then lets every tile move by up to range
-// pixels to the position with the fewest strongly differing pixels.
-cv::Mat alignTiles(const cv::Mat& reference, const cv::Mat& test, int tileSize, int range);
+// Lets every tile move by up to range pixels from the start shift, to the position
+// with the fewest strongly differing pixels.
+cv::Mat alignTiles(const cv::Mat& reference, const cv::Mat& test, const cv::Point& start,
+                   int tileSize, int range);

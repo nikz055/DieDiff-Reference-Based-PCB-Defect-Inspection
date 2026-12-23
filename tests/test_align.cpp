@@ -56,22 +56,22 @@ int main() {
     view(board, cv::Point(3, 0))(rightHalf).copyTo(bent(rightHalf));
     check(differingPixels(alignWholeImage(reference, bent), bent) > 0,
           "whole-image alignment cannot fix two different shifts");
-    check(differingPixels(alignTiles(reference, bent, 80, 4), bent) == 0,
+    check(differingPixels(alignTiles(reference, bent, findShift(reference, bent), 80, 4), bent) == 0,
           "tile alignment fixes two different shifts");
-    check(alignTiles(reference, bent, 90, 4).size() == bent.size(),
+    check(alignTiles(reference, bent, findShift(reference, bent), 90, 4).size() == bent.size(),
           "tile size need not divide the image size");
 
     // A real defect must still be visible after alignment.
     cv::Mat defective = moved.clone();
     const cv::Rect defect(150, 150, 12, 12);
     cv::bitwise_not(defective(defect), defective(defect));
-    const cv::Mat aligned = alignTiles(reference, defective, 80, 4);
+    const cv::Mat aligned = alignTiles(reference, defective, findShift(reference, defective), 80, 4);
     check(differingPixels(aligned(defect), defective(defect)) == defect.area() &&
               differingPixels(aligned, defective) == defect.area(),
           "tile alignment keeps a defect and adds no other difference");
 
     const cv::Mat blank(320, 320, CV_8UC1, cv::Scalar(255));
-    check(differingPixels(alignTiles(blank, blank, 80, 4), blank) == 0,
+    check(differingPixels(alignTiles(blank, blank, findShift(blank, blank), 80, 4), blank) == 0,
           "a board without any pattern does not break alignment");
 
     std::cout << (failures == 0 ? "All checks passed\n" : "Some checks failed\n");

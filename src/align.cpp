@@ -18,27 +18,32 @@ void copyShifted(const cv::Mat& reference, const cv::Rect& tile, const cv::Point
     }
 }
 
+// Counts strongly differing pixels, but stops after the first row that takes the
+// count above limit: such a position has already lost.
 int countDifferences(const cv::Mat& reference, const cv::Mat& test, const cv::Rect& tile,
-                     const cv::Point& shift) {
+                     const cv::Point& shift, int limit) {
     const cv::Rect image(cv::Point(0, 0), reference.size());
     const cv::Rect source = (tile - shift) & image;
-    if (source.empty()) {
-        return 0;
+    int count = 0;
+    for (int y = source.y; y < source.y + source.height && count <= limit; ++y) {
+        const uchar* referenceRow = reference.ptr<uchar>(y) + source.x;
+        const uchar* testRow = test.ptr<uchar>(y + shift.y) + source.x + shift.x;
+        for (int x = 0; x < source.width; ++x) {
+            count += std::abs(referenceRow[x] - testRow[x]) > strongDifference;
+        }
     }
-    cv::Mat difference;
-    cv::absdiff(reference(source), test(source + shift), difference);
-    return cv::countNonZero(difference > strongDifference);
+    return count;
 }
 
 cv::Point findTileShift(const cv::Mat& reference, const cv::Mat& test, const cv::Rect& tile,
                         const cv::Point& start, int range) {
     cv::Point best = start;
-    int bestCount = countDifferences(reference, test, tile, start);
+    int bestCount = countDifferences(reference, test, tile, start, tile.area());
     int bestDistance = 0;
     for (int dy = -range; dy <= range; ++dy) {
         for (int dx = -range; dx <= range; ++dx) {
             const cv::Point shift = start + cv::Point(dx, dy);
-            const int count = countDifferences(reference, test, tile, shift);
+            const int count = countDifferences(reference, test, tile, shift, bestCount);
             const int distance = std::abs(dx) + std::abs(dy);
             // On a tie, stay closer to the whole-image shift.
             if (count < bestCount || (count == bestCount && distance < bestDistance)) {
@@ -77,10 +82,12 @@ cv::Mat alignWholeImage(const cv::Mat& reference, const cv::Mat& test) {
     return result;
 }
 
-cv::Mat alignTiles(const cv::Mat& reference, const cv::Mat& test, int tileSize, int range) {
+cv::Mat alignTiles(const cv::Mat& reference, const cv::Mat& test, const cv::Point& start,
+                   int tileSize, int range) {
+    CV_Assert(!reference.empty() && reference.size() == test.size());
+    CV_Assert(reference.type() == CV_8UC1 && test.type() == CV_8UC1);
     CV_Assert(tileSize > 0 && range >= 0);
     const cv::Rect image(cv::Point(0, 0), test.size());
-    const cv::Point start = findShift(reference, test);
 
     cv::Mat result = test.clone();
     for (int y = 0; y < test.rows; y += tileSize) {
