@@ -19,6 +19,10 @@ endif()
 
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs highgui)
 
+add_library(compare STATIC src/compare.cpp)
+target_include_directories(compare PUBLIC src)
+target_link_libraries(compare PUBLIC ${OpenCV_LIBS})
+
 add_executable(image_info src/image_info.cpp)
 target_link_libraries(image_info PRIVATE ${OpenCV_LIBS})
 
@@ -26,3 +30,7 @@ enable_testing()
 add_executable(test_mat_basics tests/test_mat_basics.cpp)
 target_link_libraries(test_mat_basics PRIVATE ${OpenCV_LIBS})
 add_test(NAME mat_basics COMMAND test_mat_basics)
+
+add_executable(test_compare tests/test_compare.cpp)
+target_link_libraries(test_compare PRIVATE compare)
+add_test(NAME compare COMMAND test_compare)
