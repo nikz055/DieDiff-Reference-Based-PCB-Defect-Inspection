@@ -26,6 +26,9 @@ target_link_libraries(compare PUBLIC ${OpenCV_LIBS})
 add_executable(image_info src/image_info.cpp)
 target_link_libraries(image_info PRIVATE ${OpenCV_LIBS})
 
+add_executable(compare_images src/compare_images.cpp)
+target_link_libraries(compare_images PRIVATE compare)
+
 enable_testing()
 add_executable(test_mat_basics tests/test_mat_basics.cpp)
 target_link_libraries(test_mat_basics PRIVATE ${OpenCV_LIBS})
