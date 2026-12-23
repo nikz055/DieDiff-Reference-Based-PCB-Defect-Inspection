@@ -40,6 +40,9 @@ target_link_libraries(compare_images PRIVATE compare)
 add_executable(detect_defects src/detect_defects.cpp)
 target_link_libraries(detect_defects PRIVATE detect)
 
+add_executable(evaluate_dataset src/evaluate_dataset.cpp)
+target_link_libraries(evaluate_dataset PRIVATE detect evaluate)
+
 enable_testing()
 add_executable(test_mat_basics tests/test_mat_basics.cpp)
 target_link_libraries(test_mat_basics PRIVATE ${OpenCV_LIBS})
