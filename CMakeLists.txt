@@ -23,6 +23,10 @@ add_library(compare STATIC src/compare.cpp)
 target_include_directories(compare PUBLIC src)
 target_link_libraries(compare PUBLIC ${OpenCV_LIBS})
 
+add_library(align STATIC src/align.cpp)
+target_include_directories(align PUBLIC src)
+target_link_libraries(align PUBLIC ${OpenCV_LIBS})
+
 add_library(detect STATIC src/detect.cpp)
 target_include_directories(detect PUBLIC src)
 target_link_libraries(detect PUBLIC compare)
@@ -51,6 +55,10 @@ add_test(NAME mat_basics COMMAND test_mat_basics)
 add_executable(test_compare tests/test_compare.cpp)
 target_link_libraries(test_compare PRIVATE compare)
 add_test(NAME compare COMMAND test_compare)
+
+add_executable(test_align tests/test_align.cpp)
+target_link_libraries(test_align PRIVATE align)
+add_test(NAME align COMMAND test_align)
 
 add_executable(test_detect tests/test_detect.cpp)
 target_link_libraries(test_detect PRIVATE detect)
