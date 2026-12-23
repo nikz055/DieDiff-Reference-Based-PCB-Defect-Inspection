@@ -1,5 +1,6 @@
 #include "detect.hpp"
 
+#include "align.hpp"
 #include "compare.hpp"
 
 #include <opencv2/imgproc.hpp>
@@ -120,10 +121,27 @@ std::vector<Region> growAndMerge(std::vector<Region> regions, int margin,
     return regions;
 }
 
+DetectorSettings tunedSettings(Alignment alignment) {
+    DetectorSettings settings;
+    settings.alignment = alignment;
+    if (alignment != Alignment::Tiles) {
+        settings.openingSize = 5;
+        settings.minArea = 25;
+        settings.boxMargin = alignment == Alignment::None ? 14 : 12;
+    }
+    return settings;
+}
+
 std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
                                   const DetectorSettings& settings) {
-    std::vector<Defect> defects;
+    cv::Mat aligned = reference;
+    if (settings.alignment == Alignment::WholeImage) {
+        aligned = alignWholeImage(reference, test);
+    } else if (settings.alignment == Alignment::Tiles) {
+        aligned = alignTiles(reference, test, settings.tileSize, settings.searchRange);
+    }
 
+    std::vector<Defect> defects;
     const auto collect = [&](const cv::Mat& difference, bool missing) {
         cv::Mat filtered;
         cv::medianBlur(difference, filtered, settings.medianSize);
@@ -136,8 +154,8 @@ std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
         }
     };
 
-    collect(missingCopper(reference, test), true);
-    collect(extraCopper(reference, test), false);
+    collect(missingCopper(aligned, test), true);
+    collect(extraCopper(aligned, test), false);
     return defects;
 }
 

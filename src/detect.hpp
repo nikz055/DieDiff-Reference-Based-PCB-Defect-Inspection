@@ -14,13 +14,22 @@ struct Defect {
     bool missingCopper = false;  // false means extra copper
 };
 
+enum class Alignment { None, WholeImage, Tiles };
+
 struct DetectorSettings {
-    int threshold = 128;
-    int medianSize = 3;   // odd filter width; 1 disables this step
-    int openingSize = 5;  // thinner regions are removed; 1 disables this step
-    int minArea = 25;     // smaller regions are ignored
-    int boxMargin = 14;   // pixels added on every side of a region
+    Alignment alignment = Alignment::Tiles;
+    int tileSize = 80;     // used by Alignment::Tiles
+    int searchRange = 4;   // pixels a tile may move from the whole-image shift
+    int threshold = 128;   // a larger difference is treated as a change
+    int medianSize = 3;    // odd filter width; 1 disables this step
+    int openingSize = 3;   // thinner regions are removed; 1 disables this step
+    int minArea = 15;      // smaller regions are ignored
+    int boxMargin = 10;    // pixels added on every side of a region
 };
+
+// The settings with the best F1 on the training boards for each alignment. Poorer
+// alignment leaves thicker edge lines and needs stronger cleaning.
+DetectorSettings tunedSettings(Alignment alignment);
 
 // Returns a mask that is 255 where the pixel is greater than the threshold and
 // 0 everywhere else. Expects an 8-bit, single-channel image.

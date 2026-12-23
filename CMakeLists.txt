@@ -29,7 +29,7 @@ target_link_libraries(align PUBLIC ${OpenCV_LIBS})
 
 add_library(detect STATIC src/detect.cpp)
 target_include_directories(detect PUBLIC src)
-target_link_libraries(detect PUBLIC compare)
+target_link_libraries(detect PUBLIC align compare)
 
 add_library(evaluate STATIC src/evaluate.cpp)
 target_include_directories(evaluate PUBLIC src)

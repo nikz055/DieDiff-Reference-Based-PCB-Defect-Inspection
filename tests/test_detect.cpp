@@ -139,7 +139,7 @@ void testDetectDefects() {
     test(cv::Rect(70, 45, 10, 10)).setTo(0);    // island of copper
     test(cv::Rect(0, 30, 100, 1)).setTo(0);    // track edge moved by one pixel
 
-    DetectorSettings settings;
+    DetectorSettings settings = tunedSettings(Alignment::None);
     settings.boxMargin = 0;  // so that boxes can be compared exactly
     const std::vector<Defect> defects = detectDefects(reference, test, settings);
     check(defects.size() == 2, "both defects are found and the moved edge is ignored");
