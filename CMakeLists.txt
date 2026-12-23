@@ -27,6 +27,10 @@ add_library(detect STATIC src/detect.cpp)
 target_include_directories(detect PUBLIC src)
 target_link_libraries(detect PUBLIC compare)
 
+add_library(evaluate STATIC src/evaluate.cpp)
+target_include_directories(evaluate PUBLIC src)
+target_link_libraries(evaluate PUBLIC ${OpenCV_LIBS})
+
 add_executable(image_info src/image_info.cpp)
 target_link_libraries(image_info PRIVATE ${OpenCV_LIBS})
 
@@ -48,3 +52,7 @@ add_test(NAME compare COMMAND test_compare)
 add_executable(test_detect tests/test_detect.cpp)
 target_link_libraries(test_detect PRIVATE detect)
 add_test(NAME detect COMMAND test_detect)
+
+add_executable(test_evaluate tests/test_evaluate.cpp)
+target_link_libraries(test_evaluate PRIVATE evaluate)
+add_test(NAME evaluate COMMAND test_evaluate)
