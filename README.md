@@ -23,7 +23,7 @@ inspection in semiconductor manufacturing.
 
 ## Pipeline
 
-![Pipeline: align the image, align tiles, subtract, threshold, opening, group pixels, box defects](docs/pipeline.png)
+![Pipeline: global and tile-wise alignment, image subtraction, median filtering, thresholding, morphological opening, connected component analysis, bounding box generation](docs/pipeline.png)
 
 | Step | Why it is there |
 |---|---|
