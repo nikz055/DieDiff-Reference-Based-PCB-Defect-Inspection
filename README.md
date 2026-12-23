@@ -23,18 +23,9 @@ inspection in semiconductor manufacturing.
 
 ## Pipeline
 
-```mermaid
-flowchart LR
-    R[Reference] --> A
-    T[Test image] --> A[Align whole image<br/>phase correlation]
-    A --> B[Align 80 x 80 tiles<br/>block matching]
-    B --> C[Subtract<br/>missing and extra copper]
-    C --> D[Median filter<br/>and threshold]
-    D --> E[Opening<br/>removes thin edges]
-    E --> F[Connected components]
-    F --> G[Grow and join boxes]
-    G --> H[Defects]
-```
+![Pipeline: align the image, align tiles, subtract, threshold, opening, group pixels, box defects](docs/pipeline.png)
+
+Diagram source: [docs/pipeline.tex](docs/pipeline.tex)
 
 | Step | Why it is there |
 |---|---|
