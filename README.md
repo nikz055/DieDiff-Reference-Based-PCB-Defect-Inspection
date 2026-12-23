@@ -23,7 +23,7 @@ classical image processing is used, so every step can be inspected and explained
 | 2. Detection | Median filter, thresholding, morphology, connected components | Done |
 | 3. Evaluation | IoU, precision, recall, F1 | Done |
 | 4. Registration | Phase correlation, tile-wise block matching, stress tests | Done |
-| 5. Performance | Profiling, optimisation | Planned |
+| 5. Performance | Stage timing, early termination, threads, GDB, ThreadSanitizer | Done |
 | 6. Final report | Results and failure analysis | Planned |
 
 The detector reports possible defects as bounding boxes, labelled as missing or
@@ -54,6 +54,18 @@ alignment. The gain of tiles over the baseline is 0.055 (95% interval 0.037 to 0
 | Open | 0.809 | 0.968 |
 | Mousebite | 0.672 | 0.957 |
 
+### Speed
+
+Measured on an Intel i5-10300H (4 cores, 8 threads).
+
+| Measurement | Result |
+|---|---|
+| Detector, one board, one thread | 23 ms (40 ms before the tile search was optimised) |
+| 500 boards including loading, 1 thread | 14.1 s |
+| 500 boards including loading, 8 threads | 4.7 s |
+
+The optimisation did not change any detection on the 1,500 boards.
+
 ### Limitations
 
 - Missed defects fell from 547 to 88, but false alarms rose from 271 to 454. Most of
@@ -77,7 +89,8 @@ ctest --test-dir build --output-on-failure
 | `image_info <image>` | Print image size, type, memory layout and pixel statistics |
 | `compare_images <reference> <test> <output directory>` | Count changed pixels, save `difference.png` and `polarity.png` |
 | `detect_defects <reference> <test> <output directory>` | List possible defects and save `result.png` |
-| `evaluate_dataset <PCBData directory> <split file> <none, whole or tiles> [per-board csv]` | Score the detector, for example with `test.txt tiles` |
+| `evaluate_dataset <PCBData directory> <split file> <none, whole or tiles> <threads> [per-board csv]` | Score the detector, for example with `test.txt tiles 8` |
+| `benchmark <PCBData directory> <split file> <number of boards>` | Time every stage on one thread |
 
 In `polarity.png`, missing copper is red and extra copper is cyan. In
 `result.png`, missing copper is boxed in red and extra copper in blue.
