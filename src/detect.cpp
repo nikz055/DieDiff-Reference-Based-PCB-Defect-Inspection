@@ -5,6 +5,7 @@
 #include <opencv2/imgproc.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <queue>
 
 cv::Mat applyThreshold(const cv::Mat& image, int threshold) {
@@ -91,6 +92,34 @@ std::vector<Region> findRegions(const cv::Mat& mask, int minArea) {
     return regions;
 }
 
+std::vector<Region> growAndMerge(std::vector<Region> regions, int margin,
+                                 const cv::Size& imageSize) {
+    const cv::Rect image(cv::Point(0, 0), imageSize);
+    for (Region& region : regions) {
+        const cv::Rect& box = region.box;
+        region.box = cv::Rect(box.x - margin, box.y - margin, box.width + 2 * margin,
+                              box.height + 2 * margin) & image;
+    }
+
+    // A joined box is larger and may overlap any other box, including earlier
+    // ones, so the search starts again after every join.
+    bool joined = true;
+    while (joined) {
+        joined = false;
+        for (std::size_t i = 0; i < regions.size() && !joined; ++i) {
+            for (std::size_t j = i + 1; j < regions.size() && !joined; ++j) {
+                if (!(regions[i].box & regions[j].box).empty()) {
+                    regions[i].box |= regions[j].box;
+                    regions[i].area += regions[j].area;
+                    regions.erase(regions.begin() + static_cast<std::ptrdiff_t>(j));
+                    joined = true;
+                }
+            }
+        }
+    }
+    return regions;
+}
+
 std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
                                   const DetectorSettings& settings) {
     std::vector<Defect> defects;
@@ -100,7 +129,9 @@ std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
         cv::medianBlur(difference, filtered, settings.medianSize);
         const cv::Mat mask = applyThreshold(filtered, settings.threshold);
         const cv::Mat cleaned = removeThinRegions(mask, settings.openingSize);
-        for (const Region& region : findRegions(cleaned, settings.minArea)) {
+        const std::vector<Region> regions = growAndMerge(
+            findRegions(cleaned, settings.minArea), settings.boxMargin, difference.size());
+        for (const Region& region : regions) {
             defects.push_back({region, missing});
         }
     };
@@ -113,15 +144,11 @@ std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
 cv::Mat drawDefects(const cv::Mat& image, const std::vector<Defect>& defects) {
     const cv::Scalar red(0, 0, 255);
     const cv::Scalar blue(255, 0, 0);
-    const int margin = 4;
 
     cv::Mat result;
     cv::cvtColor(image, result, cv::COLOR_GRAY2BGR);
     for (const Defect& defect : defects) {
-        const cv::Rect& box = defect.region.box;
-        const cv::Rect outline(box.x - margin, box.y - margin, box.width + 2 * margin,
-                               box.height + 2 * margin);
-        cv::rectangle(result, outline, defect.missingCopper ? red : blue, 2);
+        cv::rectangle(result, defect.region.box, defect.missingCopper ? red : blue, 2);
     }
     return result;
 }

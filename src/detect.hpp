@@ -17,8 +17,9 @@ struct Defect {
 struct DetectorSettings {
     int threshold = 128;
     int medianSize = 3;   // odd filter width; 1 disables this step
-    int openingSize = 4;  // thinner regions are removed; 1 disables this step
-    int minArea = 1;      // smaller regions are ignored
+    int openingSize = 5;  // thinner regions are removed; 1 disables this step
+    int minArea = 25;     // smaller regions are ignored
+    int boxMargin = 14;   // pixels added on every side of a region
 };
 
 // Returns a mask that is 255 where the pixel is greater than the threshold and
@@ -31,6 +32,10 @@ cv::Mat removeThinRegions(const cv::Mat& mask, int size);
 
 // Groups touching non-zero pixels, including diagonal neighbours.
 std::vector<Region> findRegions(const cv::Mat& mask, int minArea);
+
+// Grows each box by margin pixels, clipped to the image, and joins the boxes that
+// then overlap.
+std::vector<Region> growAndMerge(std::vector<Region> regions, int margin, const cv::Size& imageSize);
 
 std::vector<Defect> detectDefects(const cv::Mat& reference, const cv::Mat& test,
                                   const DetectorSettings& settings);

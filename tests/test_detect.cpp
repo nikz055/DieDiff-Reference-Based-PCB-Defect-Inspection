@@ -107,21 +107,46 @@ void testFindRegionsAgainstOpenCV() {
     check(count > 10 && allFound, "regions agree with cv::connectedComponentsWithStats");
 }
 
+void testGrowAndMerge() {
+    const cv::Size size(100, 50);
+    const std::vector<Region> grown = growAndMerge({{cv::Rect(2, 20, 6, 6), 30}}, 5, size);
+    check(grown.size() == 1 && grown[0].box == cv::Rect(0, 15, 13, 16),
+          "a box grows on every side and is clipped to the image");
+
+    // The first and second only overlap once the third has joined the first.
+    const std::vector<Region> chain = growAndMerge(
+        {{cv::Rect(0, 0, 10, 10), 1}, {cv::Rect(18, 0, 10, 10), 2}, {cv::Rect(8, 0, 12, 10), 3}}, 0,
+        size);
+    check(chain.size() == 1 && chain[0].box == cv::Rect(0, 0, 28, 10) && chain[0].area == 6,
+          "a chain of overlapping boxes becomes one");
+
+    // The last two boxes surround the first only after they have been joined.
+    const std::vector<Region> late = growAndMerge(
+        {{cv::Rect(10, 10, 5, 5), 1}, {cv::Rect(0, 0, 8, 30), 1}, {cv::Rect(4, 22, 30, 8), 1}}, 0,
+        size);
+    check(late.size() == 1, "a box that grows later is compared with earlier boxes");
+
+    check(growAndMerge({{cv::Rect(0, 0, 5, 5), 1}, {cv::Rect(30, 0, 5, 5), 1}}, 2, size).size() == 2,
+          "boxes that stay apart are not merged");
+}
+
 void testDetectDefects() {
     cv::Mat reference(60, 100, CV_8UC1, cv::Scalar(255));
     reference(cv::Rect(0, 20, 100, 10)).setTo(0);  // copper track
 
     cv::Mat test = reference.clone();
     test(cv::Rect(40, 20, 8, 10)).setTo(255);  // open
-    test(cv::Rect(70, 45, 6, 7)).setTo(0);     // island of copper
+    test(cv::Rect(70, 45, 10, 10)).setTo(0);    // island of copper
     test(cv::Rect(0, 30, 100, 1)).setTo(0);    // track edge moved by one pixel
 
-    const std::vector<Defect> defects = detectDefects(reference, test, DetectorSettings{});
+    DetectorSettings settings;
+    settings.boxMargin = 0;  // so that boxes can be compared exactly
+    const std::vector<Defect> defects = detectDefects(reference, test, settings);
     check(defects.size() == 2, "both defects are found and the moved edge is ignored");
     if (defects.size() == 2) {
         check(defects[0].missingCopper && defects[0].region.box == cv::Rect(40, 20, 8, 10),
               "open is located and reported as missing copper");
-        check(!defects[1].missingCopper && defects[1].region.box == cv::Rect(70, 45, 6, 7),
+        check(!defects[1].missingCopper && defects[1].region.box == cv::Rect(70, 45, 10, 10),
               "island is located and reported as extra copper");
     }
     check(detectDefects(reference, reference, DetectorSettings{}).empty(),
@@ -134,6 +159,7 @@ int main() {
     testRemoveThinRegions();
     testFindRegionsKnownShapes();
     testFindRegionsAgainstOpenCV();
+    testGrowAndMerge();
     testDetectDefects();
 
     std::cout << (failures == 0 ? "All checks passed\n" : "Some checks failed\n");
