@@ -19,15 +19,15 @@ classical image processing is used, so every step can be inspected and explained
 | Phase | Concepts | State |
 |---|---|---|
 | 0. Foundations | CMake, `cv::Mat` memory layout, GDB, AddressSanitizer | Done |
-| 1. Comparison | Pixel arithmetic, absolute difference, polarity | Planned |
+| 1. Comparison | Pixel arithmetic, absolute difference, polarity | Done |
 | 2. Detection | Thresholding, morphology, connected components | Planned |
 | 3. Evaluation | IoU, precision, recall, F1 | Planned |
 | 4. Registration | Fourier transform, phase correlation, ECC | Planned |
 | 5. Performance | Profiling, optimisation | Planned |
 | 6. Final report | Results and failure analysis | Planned |
 
-The defect detector is not implemented yet. The current tool, `image_info`,
-loads an image and reports its size, type, memory layout and pixel statistics.
+The project can compare two images and separate missing copper from extra copper.
+It does not yet report defects as bounding boxes.
 
 ## Build and run
 
@@ -37,8 +37,14 @@ Requires a C++17 compiler, CMake 3.16+ and OpenCV 4 (`libopencv-dev` on Ubuntu).
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-./build/image_info path/to/image.jpg
 ```
+
+| Program | Purpose |
+|---|---|
+| `image_info <image>` | Print image size, type, memory layout and pixel statistics |
+| `compare_images <reference> <test> <output directory>` | Count changed pixels, save `difference.png` and `polarity.png` |
+
+In `polarity.png`, missing copper is red and extra copper is cyan.
 
 Add `-DCMAKE_BUILD_TYPE=Debug -DDIEDIFF_SANITIZE=ON` to the first command to
 build with AddressSanitizer and UBSan.
