@@ -18,6 +18,7 @@ if(DIEDIFF_SANITIZE)
 endif()
 
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc highgui)
+find_package(Threads REQUIRED)
 
 add_library(compare STATIC src/compare.cpp)
 target_include_directories(compare PUBLIC src)
@@ -45,7 +46,7 @@ add_executable(detect_defects src/detect_defects.cpp)
 target_link_libraries(detect_defects PRIVATE detect)
 
 add_executable(evaluate_dataset src/evaluate_dataset.cpp)
-target_link_libraries(evaluate_dataset PRIVATE detect evaluate)
+target_link_libraries(evaluate_dataset PRIVATE detect evaluate Threads::Threads)
 
 add_executable(benchmark src/benchmark.cpp)
 target_link_libraries(benchmark PRIVATE align compare detect)
