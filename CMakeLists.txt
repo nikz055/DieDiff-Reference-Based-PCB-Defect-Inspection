@@ -17,11 +17,15 @@ if(DIEDIFF_SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
-find_package(OpenCV REQUIRED COMPONENTS core imgcodecs highgui)
+find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc highgui)
 
 add_library(compare STATIC src/compare.cpp)
 target_include_directories(compare PUBLIC src)
 target_link_libraries(compare PUBLIC ${OpenCV_LIBS})
+
+add_library(detect STATIC src/detect.cpp)
+target_include_directories(detect PUBLIC src)
+target_link_libraries(detect PUBLIC compare)
 
 add_executable(image_info src/image_info.cpp)
 target_link_libraries(image_info PRIVATE ${OpenCV_LIBS})
@@ -37,3 +41,7 @@ add_test(NAME mat_basics COMMAND test_mat_basics)
 add_executable(test_compare tests/test_compare.cpp)
 target_link_libraries(test_compare PRIVATE compare)
 add_test(NAME compare COMMAND test_compare)
+
+add_executable(test_detect tests/test_detect.cpp)
+target_link_libraries(test_detect PRIVATE detect)
+add_test(NAME detect COMMAND test_detect)
